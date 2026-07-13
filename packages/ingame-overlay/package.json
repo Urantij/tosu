@@ -1,6 +1,6 @@
 {
   "name": "@tosu/ingame-overlay",
-  "version": "4.25.0",
+  "version": "5.0.0",
   "description": "High performance tosu ingame overlay",
   "private": true,
   "main": "./dist/src/index.js",
