@@ -37,6 +37,11 @@ export interface DictionaryIntToRefEntry {
     address: number;
 }
 
+export interface DictionaryStructToRefEntry {
+    structAddress: number;
+    valueAddress: number;
+}
+
 export class Process {
     public id: number;
     public handle: number;
@@ -284,6 +289,35 @@ export class Process {
             result.push({
                 key: entryKey,
                 address: entryAddress
+            });
+        }
+
+        return result;
+    }
+
+    readSharpDictionaryStructToRef(
+        address: number,
+        structSize: number
+    ): DictionaryStructToRefEntry[] {
+        const result = [];
+
+        const entriesArray = this.readIntPtr(address + 0x8 + 0x8);
+
+        // ентри состоит из ссылки на объект, хешкода, некст и дальтше идёт клю4
+        const entrySize = 8 + 4 + 4 + structSize;
+
+        const entriesLength = this.readInt(entriesArray + 0x8);
+        for (let i = 0; i < entriesLength; i++) {
+            const entry = entriesArray + 0x8 + 0x8 + i * entrySize;
+
+            const hash = this.readInt(entry + 0x8);
+            if (hash === 0) continue;
+
+            const entryAddress = this.readIntPtr(entry);
+
+            result.push({
+                structAddress: entry + 0x10,
+                valueAddress: entryAddress
             });
         }
 

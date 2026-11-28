@@ -231,6 +231,13 @@ export type IRankedPlay =
       }
     | string;
 
+export type IRankedPlayQueue =
+    | {
+          state: number;
+          startTimeStamp: number;
+      }
+    | string;
+
 export type IRoomUser = {
     id: number;
     username: string;

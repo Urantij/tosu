@@ -15,6 +15,7 @@ import { Global } from '@/states/global';
 import { LazerMultiSpectating } from '@/states/lazerMultiSpectating';
 import { Menu } from '@/states/menu';
 import { RankedPlay } from '@/states/rankedplay';
+import { RankedPlayQueue } from '@/states/rankedplayQueue';
 import { ResultScreen } from '@/states/resultScreen';
 import { Room } from '@/states/room';
 import { Settings } from '@/states/settings';
@@ -35,6 +36,7 @@ export interface DataRepoList {
     user: User;
     lazerMultiSpectating: LazerMultiSpectating;
     rankedPlay: RankedPlay;
+    rankedplayQueue: RankedPlayQueue;
     room: Room;
 }
 
@@ -91,6 +93,7 @@ export abstract class AbstractInstance {
         this.set('user', new User(this));
         this.set('lazerMultiSpectating', new LazerMultiSpectating(this));
         this.set('rankedPlay', new RankedPlay(this));
+        this.set('rankedplayQueue', new RankedPlayQueue(this));
         this.set('room', new Room(this));
 
         this.watchProcessHealth = this.watchProcessHealth.bind(this);

@@ -35,6 +35,7 @@ import type {
     IMatchmakingStats,
     IMenu,
     IRankedPlay,
+    IRankedPlayQueue,
     IResultScreen,
     IRoom,
     IRoomUser,
@@ -89,6 +90,7 @@ export interface Offsets {
         channelManager: number;
         '<frameworkConfig>k__BackingField': number;
         chatOverlay: number;
+        '<Dependencies>k__BackingField': number;
     };
     'osu.Framework.Game': {
         '<Host>k__BackingField': number;
@@ -419,6 +421,11 @@ export interface Offsets {
     'osu.Game.Online.Leaderboards.LeaderboardScores': {
         '<TopScores>k__BackingField': number;
     };
+    'osu.Game.Screens.OnlinePlay.Matchmaking.Queue.QueueController': {
+        CurrentState: number;
+        QueueTimer: number;
+        '<client>k__BackingField': number;
+    };
 }
 
 const localConfigList = [
@@ -503,6 +510,9 @@ export class LazerMemory extends AbstractMemory<LazerPatternData> {
         3: 6,
         4: 7
     };
+
+    private queueTimerHeader: number | undefined;
+    private queueTimerIndex: number | undefined;
 
     @measureTime
     private updateGameBaseAddress() {
@@ -3953,6 +3963,109 @@ export class LazerMemory extends AbstractMemory<LazerPatternData> {
                 )
             }))
         };
+    }
+
+    rankedPlayQueue(): IRankedPlayQueue {
+        // нужно пройтись по OsuGame.<Dependencies>k__BackingField.cache
+        // там должен лежать QueueController
+
+        const deps = this.process.readIntPtr(
+            this.gameBaseAddress +
+                this.offsets['osu.Game.OsuGame'][
+                    '<Dependencies>k__BackingField'
+                ]
+        );
+
+        const cache = this.process.readIntPtr(deps + 8);
+
+        const cacheContent = this.process.readSharpDictionaryStructToRef(
+            cache,
+            24
+        );
+
+        if (this.queueTimerIndex !== undefined) {
+            if (this.queueTimerIndex >= cacheContent.length) {
+                this.queueTimerHeader = undefined;
+                this.queueTimerIndex = undefined;
+            } else {
+                const element = cacheContent[this.queueTimerIndex];
+
+                const header = this.process.readLong(element.valueAddress + 0);
+
+                if (header !== this.queueTimerHeader) {
+                    this.queueTimerHeader = undefined;
+                    this.queueTimerIndex = undefined;
+                } else {
+                    const bindableState = this.process.readIntPtr(
+                        element.valueAddress +
+                            this.offsets[
+                                'osu.Game.Screens.OnlinePlay.Matchmaking.Queue.QueueController'
+                            ]['CurrentState']
+                    );
+
+                    const state = this.process.readBindableInt(bindableState);
+
+                    const timer = this.process.readIntPtr(
+                        element.valueAddress +
+                            this.offsets[
+                                'osu.Game.Screens.OnlinePlay.Matchmaking.Queue.QueueController'
+                            ]['QueueTimer']
+                    );
+
+                    return {
+                        state: state,
+                        // elapsed: this.process.readLong(timer + 8),
+                        startTimeStamp: this.process.readLong(timer + 16)
+                    };
+                }
+            }
+        }
+
+        for (let index = 0; index < cacheContent.length; index++) {
+            const element = cacheContent[index];
+
+            const client = this.process.readIntPtr(
+                element.valueAddress +
+                    this.offsets[
+                        'osu.Game.Screens.OnlinePlay.Matchmaking.Queue.QueueController'
+                    ]['<client>k__BackingField']
+            );
+
+            if (client !== this.multiplayerClient()) continue;
+
+            const bindableState = this.process.readIntPtr(
+                element.valueAddress +
+                    this.offsets[
+                        'osu.Game.Screens.OnlinePlay.Matchmaking.Queue.QueueController'
+                    ]['CurrentState']
+            );
+
+            const state = this.process.readBindableInt(bindableState);
+
+            // енамка на 5 полей. сделаю 10 по фану.
+            if (state < 0 || state > 10) continue;
+
+            // проверять таймер на валидность мне уже впадлу. если крашиться не будет, значит не надо епт
+            this.queueTimerIndex = index;
+            this.queueTimerHeader = this.process.readLong(
+                element.valueAddress + 0
+            );
+
+            const timer = this.process.readIntPtr(
+                element.valueAddress +
+                    this.offsets[
+                        'osu.Game.Screens.OnlinePlay.Matchmaking.Queue.QueueController'
+                    ]['QueueTimer']
+            );
+
+            return {
+                state: state,
+                // elapsed: this.process.readLong(timer + 8),
+                startTimeStamp: this.process.readLong(timer + 16)
+            };
+        }
+
+        return 'not-ready';
     }
 
     room(): IRoom {

@@ -13,6 +13,7 @@ import type {
     IMP3Length,
     IMenu,
     IRankedPlay,
+    IRankedPlayQueue,
     IResultScreen,
     IRoom,
     ISettings,
@@ -61,6 +62,7 @@ export abstract class AbstractMemory<M extends Record<string, number>> {
     abstract tourneyUser(): ITourneyUser;
     abstract leaderboard(mode: number): ILeaderboard;
     abstract rankedPlay(): IRankedPlay;
+    abstract rankedPlayQueue(): IRankedPlayQueue;
     abstract room(): IRoom;
 
     checkIsBasesValid(): boolean {
