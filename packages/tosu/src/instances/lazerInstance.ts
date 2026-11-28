@@ -167,6 +167,7 @@ export class LazerInstance extends AbstractInstance {
             user,
             lazerMultiSpectating,
             rankedPlay,
+            rankedplayQueue,
             room
         } = this.getServices([
             'global',
@@ -180,6 +181,7 @@ export class LazerInstance extends AbstractInstance {
             'user',
             'lazerMultiSpectating',
             'rankedPlay',
+            'rankedplayQueue',
             'room'
         ]);
 
@@ -214,6 +216,7 @@ export class LazerInstance extends AbstractInstance {
                 }
 
                 rankedPlay.updateState();
+                rankedplayQueue.updateState();
                 room.updateState();
 
                 settings.updateState();

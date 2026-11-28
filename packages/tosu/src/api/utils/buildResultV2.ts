@@ -103,6 +103,7 @@ export const buildResult = (instanceManager: InstanceManager): ApiAnswer => {
         beatmapPP,
         user,
         rankedPlay,
+        rankedplayQueue,
         room
     } = osuInstance.getServices([
         'settings',
@@ -114,6 +115,7 @@ export const buildResult = (instanceManager: InstanceManager): ApiAnswer => {
         'beatmapPP',
         'user',
         'rankedPlay',
+        'rankedplayQueue',
         'room'
     ]);
 
@@ -147,6 +149,7 @@ export const buildResult = (instanceManager: InstanceManager): ApiAnswer => {
             playCount: 0 // need counting
         },
         rankedPlay: rankedPlay.info,
+        rankedPlayQueue: rankedplayQueue.info,
         room: room.info,
         settings: {
             interfaceVisible: global.showInterface,
